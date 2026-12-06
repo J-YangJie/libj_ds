@@ -94,7 +94,7 @@ set_node_t* ___set_find(const set_t* _this, set_key_t key)
     struct rb_node* n = _this->root.rb_node;
     set_node_t* t;
 
-    if (is_null(_this->ops) || is_null(_this->ops->__lt)) {
+    if (is_null(_this->ops) || is_null(_this->ops_obj.__lt)) {
         while (!is_null(n)) {
             t = set_entry(n);
 
@@ -109,9 +109,9 @@ set_node_t* ___set_find(const set_t* _this, set_key_t key)
         while (!is_null(n)) {
             t = set_entry(n);
 
-            if (_this->ops->__lt(key, t->key))
+            if (_this->ops_obj.__lt(key, t->key))
                 n = n->rb_left;
-            else if (_this->ops->__lt(t->key, key))
+            else if (_this->ops_obj.__lt(t->key, key))
                 n = n->rb_right;
             else
                 return t;
@@ -129,7 +129,7 @@ set_node_t* set_find(const set_t* _this, set_key_t key)
     if (unlikely(is_null(_this)))
         return NULL;
 
-    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops->valid_key) && !_this->ops->valid_key(key)))
+    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops_obj.valid_key) && !_this->ops_obj.valid_key(key)))
         return NULL;
 
     t = ___set_find(_this, key);
@@ -143,7 +143,7 @@ set_node_t* ___set_lower_bound(const set_t* _this, set_key_t key)
     set_node_t* t;
     set_node_t* ret = NULL;
 
-    if (is_null(_this->ops) || is_null(_this->ops->__lt)) {
+    if (is_null(_this->ops) || is_null(_this->ops_obj.__lt)) {
         while (!is_null(n)) {
             t = set_entry(n);
 
@@ -160,10 +160,10 @@ set_node_t* ___set_lower_bound(const set_t* _this, set_key_t key)
         while (!is_null(n)) {
             t = set_entry(n);
 
-            if (_this->ops->__lt(key, t->key)) {
+            if (_this->ops_obj.__lt(key, t->key)) {
                 n = n->rb_left;
                 ret = t;
-            } else if (_this->ops->__lt(t->key, key)) {
+            } else if (_this->ops_obj.__lt(t->key, key)) {
                 n = n->rb_right;
             } else {
                 return t;
@@ -182,7 +182,7 @@ set_node_t* set_lower_bound(const set_t* _this, set_key_t key)
     if (unlikely(is_null(_this)))
         return NULL;
 
-    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops->valid_key) && !_this->ops->valid_key(key)))
+    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops_obj.valid_key) && !_this->ops_obj.valid_key(key)))
         return NULL;
 
     t = ___set_lower_bound(_this, key);
@@ -196,7 +196,7 @@ set_node_t* ___set_upper_bound(const set_t* _this, set_key_t key)
     set_node_t* t;
     set_node_t* ret = NULL;
 
-    if (is_null(_this->ops) || is_null(_this->ops->__lt)) {
+    if (is_null(_this->ops) || is_null(_this->ops_obj.__lt)) {
         while (!is_null(n)) {
             t = set_entry(n);
 
@@ -214,10 +214,10 @@ set_node_t* ___set_upper_bound(const set_t* _this, set_key_t key)
         while (!is_null(n)) {
             t = set_entry(n);
 
-            if (_this->ops->__lt(key, t->key)) {
+            if (_this->ops_obj.__lt(key, t->key)) {
                 n = n->rb_left;
                 ret = t;
-            } else if (_this->ops->__lt(t->key, key)) {
+            } else if (_this->ops_obj.__lt(t->key, key)) {
                 n = n->rb_right;
             } else {
                 n = rb_next(n);
@@ -237,7 +237,7 @@ set_node_t* set_upper_bound(const set_t* _this, set_key_t key)
     if (unlikely(is_null(_this)))
         return NULL;
 
-    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops->valid_key) && !_this->ops->valid_key(key)))
+    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops_obj.valid_key) && !_this->ops_obj.valid_key(key)))
         return NULL;
 
     t = ___set_upper_bound(_this, key);
@@ -251,7 +251,7 @@ set_node_t* ___set_insert(set_t* _this, set_node_t* node)
     struct rb_node* parent = NULL;
     set_node_t* t;
 
-    if (is_null(_this->ops) || is_null(_this->ops->__lt)) {
+    if (is_null(_this->ops) || is_null(_this->ops_obj.__lt)) {
         while (!is_null(*n)) {
             parent = *n;
             t = set_entry(parent);
@@ -268,9 +268,9 @@ set_node_t* ___set_insert(set_t* _this, set_node_t* node)
             parent = *n;
             t = set_entry(parent);
 
-            if (_this->ops->__lt(node->key, t->key))
+            if (_this->ops_obj.__lt(node->key, t->key))
                 n = &parent->rb_left;
-            else if (_this->ops->__lt(t->key, node->key))
+            else if (_this->ops_obj.__lt(t->key, node->key))
                 n = &parent->rb_right;
             else
                 return t;
@@ -292,17 +292,17 @@ set_node_t* set_insert(set_t* _this, set_key_t key)
     if (unlikely(is_null(_this)))
         return NULL;
 
-    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops->valid_key) && !_this->ops->valid_key(key)))
+    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops_obj.valid_key) && !_this->ops_obj.valid_key(key)))
         return NULL;
 
     t = (set_node_t*)p_calloc(1, sizeof(set_node_t));
     if (unlikely(is_null(t)))
         return NULL;
 
-    if (is_null(_this->ops) || is_null(_this->ops->copy_key)) {
+    if (is_null(_this->ops) || is_null(_this->ops_obj.copy_key)) {
         t->key = key;
     } else {
-        if (unlikely(!_this->ops->copy_key(key, &t->key)))
+        if (unlikely(!_this->ops_obj.copy_key(key, &t->key)))
             goto err_key;
     }
 
@@ -312,8 +312,8 @@ set_node_t* set_insert(set_t* _this, set_key_t key)
     return t;
 
 err:
-    if (!is_null(_this->ops) && !is_null(_this->ops->free_key) && !is_null(_this->ops->copy_key))
-        _this->ops->free_key(&t->key);
+    if (!is_null(_this->ops) && !is_null(_this->ops_obj.free_key) && !is_null(_this->ops_obj.copy_key))
+        _this->ops_obj.free_key(&t->key);
 err_key:
     p_free(t);
     return NULL;
@@ -348,8 +348,8 @@ set_node_t* set_erase(set_t* _this, set_node_t* pos)
 
     ___set_erase(_this, pos);
 
-    if (!is_null(_this->ops) && !is_null(_this->ops->free_key))
-        _this->ops->free_key(&pos->key);
+    if (!is_null(_this->ops) && !is_null(_this->ops_obj.free_key))
+        _this->ops_obj.free_key(&pos->key);
 
     p_free(pos);
 
@@ -370,8 +370,8 @@ set_size_t set_remove(set_t* _this, set_key_t key)
 
     ___set_erase(_this, t);
 
-    if (!is_null(_this->ops) && !is_null(_this->ops->free_key))
-        _this->ops->free_key(&t->key);
+    if (!is_null(_this->ops) && !is_null(_this->ops_obj.free_key))
+        _this->ops_obj.free_key(&t->key);
 
     p_free(t);
 

@@ -45,7 +45,6 @@ JDSC_STATIC_ASSERT(sizeof(hashmap_r_iterator_kv_t) <= sizeof(bucket_node_t),    
 
 struct hashmap {
     const class_hashmap_ops_t* ops;
-    class_hashmap_ops_t ops_obj;
     hashmap_node_t*  head;
     hashmap_size_t   size;
     hashmap_bcount_t bucket_count;
@@ -56,6 +55,7 @@ struct hashmap {
     hashmap_bcount_t bucket_valid_count;
     hashmap_bcount_t pi_s;
     hashmap_bcount_t pi_e;
+    class_hashmap_ops_t ops_obj;
 };
 
 #ifndef TAG
@@ -70,7 +70,7 @@ struct hashmap {
 #define MIN_TREEIFY_CAPACITY     (64)
 
 #define phmbkt(sh)               (&(sh))
-#define bucket_ops(_this)        (is_null(_this->ops) ? NULL : ((const class_bucket_ops_t*)(&_this->ops->valid_key)))
+#define bucket_ops(_this)        (is_null(_this->ops) ? NULL : ((const class_bucket_ops_t*)(&_this->ops_obj.valid_key)))
 
 static JDSC_INLINE hashmap_bnode_t* hashmap_find(const hashmap_t* _this, hashmap_key_t key);
 static JDSC_INLINE_FORCE hashmap_bnode_t* __hashmap_end(const hashmap_t* _this);
@@ -483,10 +483,10 @@ hashmap_bnode_t* hashmap_find(const hashmap_t* _this, hashmap_key_t key)
     if (is_null(_this->ops)) {
         hash = key;
     } else {
-        if (unlikely(!is_null(_this->ops->valid_key) && !_this->ops->valid_key(key)))
+        if (unlikely(!is_null(_this->ops_obj.valid_key) && !_this->ops_obj.valid_key(key)))
             return NULL;
 
-        hash = is_null(_this->ops->__hash) ? key : _this->ops->__hash(key);
+        hash = is_null(_this->ops_obj.__hash) ? key : _this->ops_obj.__hash(key);
     }
 
     idx = hash & (__hashmap_bucket_count(_this) - 1);
@@ -706,13 +706,13 @@ hashmap_bnode_t* hashmap_insert(hashmap_t* _this, hashmap_key_t key, hashmap_val
     if (is_null(_this->ops)) {
         hash = key;
     } else {
-        if (unlikely(!is_null(_this->ops->valid_key) && !_this->ops->valid_key(key)))
+        if (unlikely(!is_null(_this->ops_obj.valid_key) && !_this->ops_obj.valid_key(key)))
             return NULL;
 
-        if (unlikely(!is_null(_this->ops->valid_value) && !_this->ops->valid_value(value)))
+        if (unlikely(!is_null(_this->ops_obj.valid_value) && !_this->ops_obj.valid_value(value)))
             return NULL;
 
-        hash = is_null(_this->ops->__hash) ? key : _this->ops->__hash(key);
+        hash = is_null(_this->ops_obj.__hash) ? key : _this->ops_obj.__hash(key);
     }
 
     if (unlikely(!__hashmap_rehash(_this) && is_null(_this->head)))
@@ -767,13 +767,13 @@ hashmap_bnode_t* hashmap_insert_replace(hashmap_t* _this, hashmap_key_t key, has
     if (is_null(_this->ops)) {
         hash = key;
     } else {
-        if (unlikely(!is_null(_this->ops->valid_key) && !_this->ops->valid_key(key)))
+        if (unlikely(!is_null(_this->ops_obj.valid_key) && !_this->ops_obj.valid_key(key)))
             return NULL;
 
-        if (unlikely(!is_null(_this->ops->valid_value) && !_this->ops->valid_value(value)))
+        if (unlikely(!is_null(_this->ops_obj.valid_value) && !_this->ops_obj.valid_value(value)))
             return NULL;
 
-        hash = is_null(_this->ops->__hash) ? key : _this->ops->__hash(key);
+        hash = is_null(_this->ops_obj.__hash) ? key : _this->ops_obj.__hash(key);
     }
 
     if (unlikely(!__hashmap_rehash(_this) && is_null(_this->head)))
@@ -897,10 +897,10 @@ hashmap_size_t hashmap_remove(hashmap_t* _this, hashmap_key_t key)
     if (is_null(_this->ops)) {
         hash = key;
     } else {
-        if (unlikely(!is_null(_this->ops->valid_key) && !_this->ops->valid_key(key)))
+        if (unlikely(!is_null(_this->ops_obj.valid_key) && !_this->ops_obj.valid_key(key)))
             return -1;
 
-        hash = is_null(_this->ops->__hash) ? key : _this->ops->__hash(key);
+        hash = is_null(_this->ops_obj.__hash) ? key : _this->ops_obj.__hash(key);
     }
 
     idx = hash & (__hashmap_bucket_count(_this) - 1);

@@ -80,7 +80,7 @@ multiset_count_t multiset_count(const multiset_t* _this, multiset_key_t key)
      *  TODO: The current way of writing code will result in low performance. It's
      *  necessary to balance the memory usage and performance for optimization.
      */
-    if (is_null(_this->ops) || is_null(_this->ops->__lt)) {
+    if (is_null(_this->ops) || is_null(_this->ops_obj.__lt)) {
         for (; __multiset_end(_this) != t; t = __multiset_next(_this, t)) {
             if (key != t->key)
                 break;
@@ -89,7 +89,7 @@ multiset_count_t multiset_count(const multiset_t* _this, multiset_key_t key)
         }
     } else {
         for (; __multiset_end(_this) != t; t = __multiset_next(_this, t)) {
-            if (_this->ops->__lt(key, t->key) || _this->ops->__lt(t->key, key))
+            if (_this->ops_obj.__lt(key, t->key) || _this->ops_obj.__lt(t->key, key))
                 break;
 
             ret++;
@@ -123,7 +123,7 @@ multiset_node_t* ___multiset_find(const multiset_t* _this, multiset_key_t key)
     multiset_node_t* t;
     multiset_node_t* ret = NULL;
 
-    if (is_null(_this->ops) || is_null(_this->ops->__lt)) {
+    if (is_null(_this->ops) || is_null(_this->ops_obj.__lt)) {
         while (!is_null(n)) {
             t = multiset_entry(n);
 
@@ -140,9 +140,9 @@ multiset_node_t* ___multiset_find(const multiset_t* _this, multiset_key_t key)
         while (!is_null(n)) {
             t = multiset_entry(n);
 
-            if (_this->ops->__lt(key, t->key)) {
+            if (_this->ops_obj.__lt(key, t->key)) {
                 n = n->rb_left;
-            } else if (_this->ops->__lt(t->key, key)) {
+            } else if (_this->ops_obj.__lt(t->key, key)) {
                 n = n->rb_right;
             } else {
                 n = n->rb_left;
@@ -162,7 +162,7 @@ multiset_node_t* multiset_find(const multiset_t* _this, multiset_key_t key)
     if (unlikely(is_null(_this)))
         return NULL;
 
-    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops->valid_key) && !_this->ops->valid_key(key)))
+    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops_obj.valid_key) && !_this->ops_obj.valid_key(key)))
         return NULL;
 
     t = ___multiset_find(_this, key);
@@ -177,7 +177,7 @@ multiset_node_t* ___multiset_lower_bound(const multiset_t* _this, multiset_key_t
     multiset_node_t* eq = NULL;
     multiset_node_t* gt = NULL;
 
-    if (is_null(_this->ops) || is_null(_this->ops->__lt)) {
+    if (is_null(_this->ops) || is_null(_this->ops_obj.__lt)) {
         while (!is_null(n)) {
             t = multiset_entry(n);
 
@@ -195,10 +195,10 @@ multiset_node_t* ___multiset_lower_bound(const multiset_t* _this, multiset_key_t
         while (!is_null(n)) {
             t = multiset_entry(n);
 
-            if (_this->ops->__lt(key, t->key)) {
+            if (_this->ops_obj.__lt(key, t->key)) {
                 n = n->rb_left;
                 gt = t;
-            } else if (_this->ops->__lt(t->key, key)) {
+            } else if (_this->ops_obj.__lt(t->key, key)) {
                 n = n->rb_right;
             } else {
                 n = n->rb_left;
@@ -218,7 +218,7 @@ multiset_node_t* multiset_lower_bound(const multiset_t* _this, multiset_key_t ke
     if (unlikely(is_null(_this)))
         return NULL;
 
-    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops->valid_key) && !_this->ops->valid_key(key)))
+    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops_obj.valid_key) && !_this->ops_obj.valid_key(key)))
         return NULL;
 
     t = ___multiset_lower_bound(_this, key);
@@ -232,7 +232,7 @@ multiset_node_t* ___multiset_upper_bound(const multiset_t* _this, multiset_key_t
     multiset_node_t* t;
     multiset_node_t* ret = NULL;
 
-    if (is_null(_this->ops) || is_null(_this->ops->__lt)) {
+    if (is_null(_this->ops) || is_null(_this->ops_obj.__lt)) {
         while (!is_null(n)) {
             t = multiset_entry(n);
 
@@ -249,10 +249,10 @@ multiset_node_t* ___multiset_upper_bound(const multiset_t* _this, multiset_key_t
         while (!is_null(n)) {
             t = multiset_entry(n);
 
-            if (_this->ops->__lt(key, t->key)) {
+            if (_this->ops_obj.__lt(key, t->key)) {
                 n = n->rb_left;
                 ret = t;
-            } else if (_this->ops->__lt(t->key, key)) {
+            } else if (_this->ops_obj.__lt(t->key, key)) {
                 n = n->rb_right;
             } else {
                 n = n->rb_right;
@@ -271,7 +271,7 @@ multiset_node_t* multiset_upper_bound(const multiset_t* _this, multiset_key_t ke
     if (unlikely(is_null(_this)))
         return NULL;
 
-    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops->valid_key) && !_this->ops->valid_key(key)))
+    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops_obj.valid_key) && !_this->ops_obj.valid_key(key)))
         return NULL;
 
     t = ___multiset_upper_bound(_this, key);
@@ -285,7 +285,7 @@ multiset_node_t* ___multiset_insert(multiset_t* _this, multiset_node_t* node)
     struct rb_node* parent = NULL;
     multiset_node_t* t;
 
-    if (is_null(_this->ops) || is_null(_this->ops->__lt)) {
+    if (is_null(_this->ops) || is_null(_this->ops_obj.__lt)) {
         while (!is_null(*n)) {
             parent = *n;
             t = multiset_entry(parent);
@@ -302,9 +302,9 @@ multiset_node_t* ___multiset_insert(multiset_t* _this, multiset_node_t* node)
             parent = *n;
             t = multiset_entry(parent);
 
-            if (_this->ops->__lt(node->key, t->key))
+            if (_this->ops_obj.__lt(node->key, t->key))
                 n = &parent->rb_left;
-            else if (_this->ops->__lt(t->key, node->key))
+            else if (_this->ops_obj.__lt(t->key, node->key))
                 n = &parent->rb_right;
             else
                 n = &parent->rb_right;
@@ -326,17 +326,17 @@ multiset_node_t* multiset_insert(multiset_t* _this, multiset_key_t key)
     if (unlikely(is_null(_this)))
         return NULL;
 
-    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops->valid_key) && !_this->ops->valid_key(key)))
+    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops_obj.valid_key) && !_this->ops_obj.valid_key(key)))
         return NULL;
 
     t = (multiset_node_t*)p_calloc(1, sizeof(multiset_node_t));
     if (unlikely(is_null(t)))
         return NULL;
 
-    if (is_null(_this->ops) || is_null(_this->ops->copy_key)) {
+    if (is_null(_this->ops) || is_null(_this->ops_obj.copy_key)) {
         t->key = key;
     } else {
-        if (unlikely(!_this->ops->copy_key(key, &t->key)))
+        if (unlikely(!_this->ops_obj.copy_key(key, &t->key)))
             goto err_key;
     }
 
@@ -346,8 +346,8 @@ multiset_node_t* multiset_insert(multiset_t* _this, multiset_key_t key)
     return t;
 
 err:
-    if (!is_null(_this->ops) && !is_null(_this->ops->free_key) && !is_null(_this->ops->copy_key))
-        _this->ops->free_key(&t->key);
+    if (!is_null(_this->ops) && !is_null(_this->ops_obj.free_key) && !is_null(_this->ops_obj.copy_key))
+        _this->ops_obj.free_key(&t->key);
 err_key:
     p_free(t);
     return NULL;
@@ -382,8 +382,8 @@ multiset_node_t* multiset_erase(multiset_t* _this, multiset_node_t* pos)
 
     ___multiset_erase(_this, pos);
 
-    if (!is_null(_this->ops) && !is_null(_this->ops->free_key))
-        _this->ops->free_key(&pos->key);
+    if (!is_null(_this->ops) && !is_null(_this->ops_obj.free_key))
+        _this->ops_obj.free_key(&pos->key);
 
     p_free(pos);
 
@@ -403,7 +403,7 @@ multiset_size_t multiset_remove(multiset_t* _this, multiset_key_t key)
     if (__multiset_end(_this) == t)
         return 0;
 
-    if (is_null(_this->ops) || is_null(_this->ops->__lt)) {
+    if (is_null(_this->ops) || is_null(_this->ops_obj.__lt)) {
         for (; __multiset_end(_this) != t; ) {
             if (key != t->key)
                 break;
@@ -413,7 +413,7 @@ multiset_size_t multiset_remove(multiset_t* _this, multiset_key_t key)
         }
     } else {
         for (; __multiset_end(_this) != t; ) {
-            if (_this->ops->__lt(key, t->key) || _this->ops->__lt(t->key, key))
+            if (_this->ops_obj.__lt(key, t->key) || _this->ops_obj.__lt(t->key, key))
                 break;
 
             t = multiset_erase(_this, t);
