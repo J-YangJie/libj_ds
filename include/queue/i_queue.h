@@ -20,6 +20,7 @@
 #ifndef __J_I_QUEUE_H
 #define __J_I_QUEUE_H
 
+#include <string.h>
 #include <deque/deque.h>
 #include <list/list.h>
 
@@ -134,13 +135,13 @@ void i_queue_swap(i_queue_t* _this, i_queue_t* other)
     if (!is_null(_this) && !is_null(other) && _this != other && _this->id == other->id) {
         switch (_this->id) {
         case __CONTAINER_ADAPTOR_BASE_DEQUE:
-            JDSC_ASSERT(   _this->d->ops   == other->d->ops /* Include sso */
+            JDSC_ASSERT(   0 == memcmp(&_this->d->ops_obj, &other->d->ops_obj, sizeof(_this->d->ops_obj)) /* Include sso */
                         && __container_adaptor_dtype_swap_compatible(_this->d->dtype, other->d->dtype)
                         && _this->d->step  == other->d->step 
                         && _this->d->align == other->d->align);
             break;
         case __CONTAINER_ADAPTOR_BASE_LIST:
-            JDSC_ASSERT(   _this->l->ops   == other->l->ops /* Include sso */
+            JDSC_ASSERT(   0 == memcmp(&_this->l->ops_obj, &other->l->ops_obj, sizeof(_this->l->ops_obj)) /* Include sso */
                         && __container_adaptor_dtype_swap_compatible(_this->l->dtype, other->l->dtype)
                         && _this->l->step  == other->l->step 
                         && _this->l->align == other->l->align 

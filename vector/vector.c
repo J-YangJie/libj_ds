@@ -617,8 +617,13 @@ vector_t* __vector_new(const class_vector_ops_t* ops, vector_dtype_t data_type, 
         return NULL;
     }
 
-    vector->ops   = ops;
-    if (g_class_vector_ops_sso() == vector->ops)
+    if (is_null(ops)) {
+        vector->ops = NULL;
+    } else {
+        vector->ops_obj = *ops;
+        vector->ops = &vector->ops_obj;
+    }
+    if (g_class_vector_ops_sso() == ops)
         vector->sso = true;
     vector->dtype = data_type;
     vector->step  = step;

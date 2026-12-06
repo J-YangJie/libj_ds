@@ -39,6 +39,7 @@ struct multiset {
     const class_multiset_ops_t* ops;
     struct rb_root root;
     multiset_size_t size;
+    class_multiset_ops_t ops_obj;
 };
 
 #define TAG "[multiset]"
@@ -476,7 +477,12 @@ multiset_t* __multiset_new(const class_multiset_ops_t* ops)
         }
     }
 
-    multiset->ops  = ops;
+    if (is_null(ops)) {
+        multiset->ops = NULL;
+    } else {
+        multiset->ops_obj = *ops;
+        multiset->ops = &multiset->ops_obj;
+    }
     multiset->root = RB_ROOT;
     return multiset;
 

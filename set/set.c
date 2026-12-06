@@ -39,6 +39,7 @@ struct set {
     const class_set_ops_t* ops;
     struct rb_root root;
     set_size_t size;
+    class_set_ops_t ops_obj;
 };
 
 #define TAG "[set]"
@@ -430,7 +431,12 @@ set_t* __set_new(const class_set_ops_t* ops)
         }
     }
 
-    set->ops  = ops;
+    if (is_null(ops)) {
+        set->ops = NULL;
+    } else {
+        set->ops_obj = *ops;
+        set->ops = &set->ops_obj;
+    }
     set->root = RB_ROOT;
     return set;
 

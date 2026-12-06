@@ -21,6 +21,7 @@
 #define __J_I_VECTOR_H
 
 #include <stddef.h> /* ptrdiff_t */
+#include <string.h>
 #include <_compiler.h>
 
 #ifndef is_null
@@ -38,6 +39,7 @@ typedef struct i_vector {
     uint8_t*       end;
     uint8_t*       end_of_storage;
     bool           sso;
+    class_vector_ops_t ops_obj;
 } i_vector_t;
 
 HEADER_STATIC_INLINE
@@ -963,7 +965,7 @@ void i_vector_swap(i_vector_t* _this, i_vector_t* other)
     if (is_null(_this) || is_null(other) || _this == other)
         return ;
 
-    JDSC_ASSERT(   _this->ops   == other->ops /* Include sso */
+    JDSC_ASSERT(   0 == memcmp(&_this->ops_obj, &other->ops_obj, sizeof(_this->ops_obj)) /* Include sso */
                 && __sequence_container_dtype_swap_compatible(_this->dtype, other->dtype)
                 && _this->step  == other->step
                 && _this->align == other->align);

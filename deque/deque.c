@@ -1104,8 +1104,13 @@ deque_t* __deque_new(const class_deque_ops_t* ops, deque_dtype_t data_type, dequ
         return NULL;
     }
 
-    deque->ops      = ops;
-    if (g_class_deque_ops_sso() == deque->ops)
+    if (is_null(ops)) {
+        deque->ops = NULL;
+    } else {
+        deque->ops_obj = *ops;
+        deque->ops = &deque->ops_obj;
+    }
+    if (g_class_deque_ops_sso() == ops)
         deque->sso = true;
     deque->dtype    = data_type;
     deque->step     = step;

@@ -21,6 +21,7 @@
 #define __J_I_DEQUE_H
 
 #include <stddef.h> /* ptrdiff_t */
+#include <string.h>
 #include <_compiler.h>
 
 #define _I_DEQUE_ITERATOR_REND  ((uint8_t*)(uintptr_t)JDSC_ITERATOR_REND)
@@ -41,6 +42,7 @@ typedef struct i_deque {
     deque_iterator_t begin;
     deque_iterator_t end;
     bool             sso;
+    class_deque_ops_t ops_obj;
 } i_deque_t;
 
 HEADER_STATIC_INLINE
@@ -956,7 +958,7 @@ void i_deque_swap(i_deque_t* _this, i_deque_t* other)
     if (is_null(_this) || is_null(other) || _this == other)
         return ;
 
-    JDSC_ASSERT(   _this->ops      == other->ops /* Include sso */
+    JDSC_ASSERT(   0 == memcmp(&_this->ops_obj, &other->ops_obj, sizeof(_this->ops_obj)) /* Include sso */
                 && __sequence_container_dtype_swap_compatible(_this->dtype, other->dtype)
                 && _this->step     == other->step
                 && _this->align    == other->align

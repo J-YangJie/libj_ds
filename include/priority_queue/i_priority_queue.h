@@ -20,6 +20,7 @@
 #ifndef __J_I_PRIORITY_QUEUE_H
 #define __J_I_PRIORITY_QUEUE_H
 
+#include <string.h>
 #include <vector/vector.h>
 #include <deque/deque.h>
 
@@ -32,6 +33,7 @@ typedef struct i_priority_queue {
         deque_t*  d;
         void*     p;
     };
+    class_priority_queue_ops_t ops_obj;
 } i_priority_queue_t;
 
 HEADER_STATIC_INLINE
@@ -96,7 +98,7 @@ void i_priority_queue_swap(i_priority_queue_t* _this, i_priority_queue_t* other)
     void* p;
 
     if (!is_null(_this) && !is_null(other) && _this != other && _this->id == other->id) {
-        JDSC_ASSERT(_this->ops == other->ops); /* Include sso */
+        JDSC_ASSERT(0 == memcmp(&_this->ops_obj, &other->ops_obj, sizeof(_this->ops_obj))); /* Include sso */
         switch (_this->id) {
         case __CONTAINER_ADAPTOR_BASE_VECTOR:
             JDSC_ASSERT(__container_adaptor_dtype_swap_compatible(_this->v->dtype, other->v->dtype)

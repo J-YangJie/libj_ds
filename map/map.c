@@ -42,7 +42,7 @@ JDSC_STATIC_ASSERT(sizeof(map_r_iterator_kv_t) <= sizeof(map_node_t),           
 
 struct map {
     const class_map_ops_t* ops;
-    class_map_ops_t ops_storage;
+    class_map_ops_t ops_obj;
     struct rb_root root;
     map_size_t size;
 };
@@ -639,8 +639,8 @@ map_t* __map_new(const class_map_ops_t* ops)
     if (is_null(ops)) {
         map->ops = NULL;
     } else {
-        map->ops_storage = *ops;
-        map->ops = &map->ops_storage;
+        map->ops_obj = *ops;
+        map->ops = &map->ops_obj;
     }
     map->root = RB_ROOT;
     return map;
