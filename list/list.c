@@ -791,7 +791,7 @@ void __i_dlist_swap(i_list_t* _this, i_list_t* other)
     struct list_head thead;
     list_size_t tsize;
 
-    JDSC_ASSERT(   _this->ops   == other->ops /* Include sso */
+    JDSC_ASSERT(   0 == memcmp(&_this->ops_obj, &other->ops_obj, sizeof(_this->ops_obj)) /* Include sso */
                 && __sequence_container_dtype_swap_compatible(_this->dtype, other->dtype)
                 && _this->step  == other->step
                 && _this->align == other->align
@@ -907,8 +907,13 @@ list_t* __list_new(const class_list_ops_t* ops, list_dtype_t data_type, list_ste
         return NULL;
     }
 
-    list->ops   = ops;
-    if (g_class_list_ops_sso() == list->ops)
+    if (is_null(ops)) {
+        list->ops = NULL;
+    } else {
+        list->ops_obj = *ops;
+        list->ops = &list->ops_obj;
+    }
+    if (g_class_list_ops_sso() == ops)
         list->sso = true;
     list->dtype = data_type;
     list->step  = step;

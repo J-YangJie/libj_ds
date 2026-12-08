@@ -1133,7 +1133,12 @@ priority_queue_t* __priority_queue_new(container_adaptor_base_t id, void* pbase,
 
     priority_queue->p   = pbase;
     priority_queue->id  = id;
-    priority_queue->ops = ops;
+    if (is_null(ops)) {
+        priority_queue->ops = NULL;
+    } else {
+        priority_queue->ops_obj = *ops;
+        priority_queue->ops = &priority_queue->ops_obj;
+    }
 
     {
         ds_dtype_t dtype = 0;
@@ -1160,8 +1165,8 @@ priority_queue_t* __priority_queue_new(container_adaptor_base_t id, void* pbase,
         goto free_priority_queue;
     }
 
-    if (g_class_priority_queue_ops_sso() == priority_queue->ops ||
-        g_class_priority_queue_ops_sso_greater() == priority_queue->ops) {
+    if (g_class_priority_queue_ops_sso() == ops ||
+        g_class_priority_queue_ops_sso_greater() == ops) {
         priority_queue->sso = true;
         switch (id) {
         case __CONTAINER_ADAPTOR_BASE_VECTOR: priority_queue->v->sso = true; break;

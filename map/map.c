@@ -42,9 +42,9 @@ JDSC_STATIC_ASSERT(sizeof(map_r_iterator_kv_t) <= sizeof(map_node_t),           
 
 struct map {
     const class_map_ops_t* ops;
-    class_map_ops_t ops_storage;
     struct rb_root root;
     map_size_t size;
+    class_map_ops_t ops_obj;
 };
 
 #define TAG "[map]"
@@ -207,7 +207,7 @@ map_node_t* ___map_find(const map_t* _this, map_key_t key)
     struct rb_node* n = _this->root.rb_node;
     map_node_t* t;
 
-    if (is_null(_this->ops) || is_null(_this->ops->__lt)) {
+    if (is_null(_this->ops) || is_null(_this->ops_obj.__lt)) {
         while (!is_null(n)) {
             t = map_entry(n);
 
@@ -222,9 +222,9 @@ map_node_t* ___map_find(const map_t* _this, map_key_t key)
         while (!is_null(n)) {
             t = map_entry(n);
 
-            if (_this->ops->__lt(key, t->key))
+            if (_this->ops_obj.__lt(key, t->key))
                 n = n->rb_left;
-            else if (_this->ops->__lt(t->key, key))
+            else if (_this->ops_obj.__lt(t->key, key))
                 n = n->rb_right;
             else
                 return t;
@@ -242,7 +242,7 @@ map_node_t* map_find(const map_t* _this, map_key_t key)
     if (unlikely(is_null(_this)))
         return NULL;
 
-    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops->valid_key) && !_this->ops->valid_key(key)))
+    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops_obj.valid_key) && !_this->ops_obj.valid_key(key)))
         return NULL;
 
     t = ___map_find(_this, key);
@@ -256,7 +256,7 @@ map_node_t* ___map_lower_bound(const map_t* _this, map_key_t key)
     map_node_t* t;
     map_node_t* ret = NULL;
 
-    if (is_null(_this->ops) || is_null(_this->ops->__lt)) {
+    if (is_null(_this->ops) || is_null(_this->ops_obj.__lt)) {
         while (!is_null(n)) {
             t = map_entry(n);
 
@@ -273,10 +273,10 @@ map_node_t* ___map_lower_bound(const map_t* _this, map_key_t key)
         while (!is_null(n)) {
             t = map_entry(n);
 
-            if (_this->ops->__lt(key, t->key)) {
+            if (_this->ops_obj.__lt(key, t->key)) {
                 n = n->rb_left;
                 ret = t;
-            } else if (_this->ops->__lt(t->key, key)) {
+            } else if (_this->ops_obj.__lt(t->key, key)) {
                 n = n->rb_right;
             } else {
                 return t;
@@ -295,7 +295,7 @@ map_node_t* map_lower_bound(const map_t* _this, map_key_t key)
     if (unlikely(is_null(_this)))
         return NULL;
 
-    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops->valid_key) && !_this->ops->valid_key(key)))
+    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops_obj.valid_key) && !_this->ops_obj.valid_key(key)))
         return NULL;
 
     t = ___map_lower_bound(_this, key);
@@ -309,7 +309,7 @@ map_node_t* ___map_upper_bound(const map_t* _this, map_key_t key)
     map_node_t* t;
     map_node_t* ret = NULL;
 
-    if (is_null(_this->ops) || is_null(_this->ops->__lt)) {
+    if (is_null(_this->ops) || is_null(_this->ops_obj.__lt)) {
         while (!is_null(n)) {
             t = map_entry(n);
 
@@ -327,10 +327,10 @@ map_node_t* ___map_upper_bound(const map_t* _this, map_key_t key)
         while (!is_null(n)) {
             t = map_entry(n);
 
-            if (_this->ops->__lt(key, t->key)) {
+            if (_this->ops_obj.__lt(key, t->key)) {
                 n = n->rb_left;
                 ret = t;
-            } else if (_this->ops->__lt(t->key, key)) {
+            } else if (_this->ops_obj.__lt(t->key, key)) {
                 n = n->rb_right;
             } else {
                 n = rb_next(n);
@@ -350,7 +350,7 @@ map_node_t* map_upper_bound(const map_t* _this, map_key_t key)
     if (unlikely(is_null(_this)))
         return NULL;
 
-    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops->valid_key) && !_this->ops->valid_key(key)))
+    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops_obj.valid_key) && !_this->ops_obj.valid_key(key)))
         return NULL;
 
     t = ___map_upper_bound(_this, key);
@@ -364,7 +364,7 @@ map_node_t* ___map_insert(map_t* _this, map_node_t* node)
     struct rb_node* parent = NULL;
     map_node_t* t;
 
-    if (is_null(_this->ops) || is_null(_this->ops->__lt)) {
+    if (is_null(_this->ops) || is_null(_this->ops_obj.__lt)) {
         while (!is_null(*n)) {
             parent = *n;
             t = map_entry(parent);
@@ -381,9 +381,9 @@ map_node_t* ___map_insert(map_t* _this, map_node_t* node)
             parent = *n;
             t = map_entry(parent);
 
-            if (_this->ops->__lt(node->key, t->key))
+            if (_this->ops_obj.__lt(node->key, t->key))
                 n = &parent->rb_left;
-            else if (_this->ops->__lt(t->key, node->key))
+            else if (_this->ops_obj.__lt(t->key, node->key))
                 n = &parent->rb_right;
             else
                 return t;
@@ -405,27 +405,27 @@ map_node_t* map_insert(map_t* _this, map_key_t key, map_value_t value)
     if (unlikely(is_null(_this)))
         return NULL;
 
-    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops->valid_value) && !_this->ops->valid_value(value)))
+    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops_obj.valid_value) && !_this->ops_obj.valid_value(value)))
         return NULL;
 
-    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops->valid_key) && !_this->ops->valid_key(key)))
+    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops_obj.valid_key) && !_this->ops_obj.valid_key(key)))
         return NULL;
 
     t = (map_node_t*)p_calloc(1, sizeof(map_node_t));
     if (unlikely(is_null(t)))
         return NULL;
 
-    if (is_null(_this->ops) || is_null(_this->ops->copy_key)) {
+    if (is_null(_this->ops) || is_null(_this->ops_obj.copy_key)) {
         t->key = key;
     } else {
-        if (unlikely(!_this->ops->copy_key(key, &t->key)))
+        if (unlikely(!_this->ops_obj.copy_key(key, &t->key)))
             goto err_key;
     }
 
-    if (is_null(_this->ops) || is_null(_this->ops->copy_value)) {
+    if (is_null(_this->ops) || is_null(_this->ops_obj.copy_value)) {
         t->value = value;
     } else {
-        if (unlikely(!_this->ops->copy_value(value, &t->value)))
+        if (unlikely(!_this->ops_obj.copy_value(value, &t->value)))
             goto err_value;
     }
 
@@ -435,11 +435,11 @@ map_node_t* map_insert(map_t* _this, map_key_t key, map_value_t value)
     return t;
 
 err:
-    if (!is_null(_this->ops) && !is_null(_this->ops->free_value) && !is_null(_this->ops->copy_value))
-        _this->ops->free_value(&t->value);
+    if (!is_null(_this->ops) && !is_null(_this->ops_obj.free_value) && !is_null(_this->ops_obj.copy_value))
+        _this->ops_obj.free_value(&t->value);
 err_value:
-    if (!is_null(_this->ops) && !is_null(_this->ops->free_key) && !is_null(_this->ops->copy_key))
-        _this->ops->free_key(&t->key);
+    if (!is_null(_this->ops) && !is_null(_this->ops_obj.free_key) && !is_null(_this->ops_obj.copy_key))
+        _this->ops_obj.free_key(&t->key);
 err_key:
     p_free(t);
     return NULL;
@@ -454,7 +454,7 @@ map_node_t* map_insert_replace(map_t* _this, map_key_t key, map_value_t value)
     if (unlikely(is_null(_this)))
         return NULL;
 
-    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops->valid_value) && !_this->ops->valid_value(value)))
+    if (unlikely(!is_null(_this->ops) && !is_null(_this->ops_obj.valid_value) && !_this->ops_obj.valid_value(value)))
         return NULL;
 
     t = map_find(_this, key);
@@ -464,16 +464,16 @@ map_node_t* map_insert_replace(map_t* _this, map_key_t key, map_value_t value)
     if (__map_end(_this) != t) {
         map_value_t tvalue = t->value;
 
-        if (is_null(_this->ops) || is_null(_this->ops->copy_value)) {
+        if (is_null(_this->ops) || is_null(_this->ops_obj.copy_value)) {
             t->value = value;
         } else {
-            if (unlikely(!_this->ops->copy_value(value, &t->value))) {
+            if (unlikely(!_this->ops_obj.copy_value(value, &t->value))) {
                 t->value = tvalue;
                 return NULL;
             }
 
-            if (likely(!is_null(_this->ops->free_value)))
-                _this->ops->free_value(&tvalue);
+            if (likely(!is_null(_this->ops_obj.free_value)))
+                _this->ops_obj.free_value(&tvalue);
         }
 
         return t;
@@ -483,17 +483,17 @@ map_node_t* map_insert_replace(map_t* _this, map_key_t key, map_value_t value)
     if (unlikely(is_null(t)))
         return NULL;
 
-    if (is_null(_this->ops) || is_null(_this->ops->copy_key)) {
+    if (is_null(_this->ops) || is_null(_this->ops_obj.copy_key)) {
         t->key = key;
     } else {
-        if (unlikely(!_this->ops->copy_key(key, &t->key)))
+        if (unlikely(!_this->ops_obj.copy_key(key, &t->key)))
             goto err_key;
     }
 
-    if (is_null(_this->ops) || is_null(_this->ops->copy_value)) {
+    if (is_null(_this->ops) || is_null(_this->ops_obj.copy_value)) {
         t->value = value;
     } else {
-        if (unlikely(!_this->ops->copy_value(value, &t->value)))
+        if (unlikely(!_this->ops_obj.copy_value(value, &t->value)))
             goto err_value;
     }
 
@@ -503,8 +503,8 @@ map_node_t* map_insert_replace(map_t* _this, map_key_t key, map_value_t value)
     return t;
 
 err_value:
-    if (!is_null(_this->ops) && !is_null(_this->ops->free_key) && !is_null(_this->ops->copy_key))
-        _this->ops->free_key(&t->key);
+    if (!is_null(_this->ops) && !is_null(_this->ops_obj.free_key) && !is_null(_this->ops_obj.copy_key))
+        _this->ops_obj.free_key(&t->key);
 err_key:
     p_free(t);
     return NULL;
@@ -539,11 +539,11 @@ map_node_t* map_erase(map_t* _this, map_node_t* pos)
 
     ___map_erase(_this, pos);
 
-    if (!is_null(_this->ops) && !is_null(_this->ops->free_key))
-        _this->ops->free_key(&pos->key);
+    if (!is_null(_this->ops) && !is_null(_this->ops_obj.free_key))
+        _this->ops_obj.free_key(&pos->key);
 
-    if (!is_null(_this->ops) && !is_null(_this->ops->free_value))
-        _this->ops->free_value(&pos->value);
+    if (!is_null(_this->ops) && !is_null(_this->ops_obj.free_value))
+        _this->ops_obj.free_value(&pos->value);
 
     p_free(pos);
 
@@ -564,11 +564,11 @@ map_size_t map_remove(map_t* _this, map_key_t key)
 
     ___map_erase(_this, t);
 
-    if (!is_null(_this->ops) && !is_null(_this->ops->free_key))
-        _this->ops->free_key(&t->key);
+    if (!is_null(_this->ops) && !is_null(_this->ops_obj.free_key))
+        _this->ops_obj.free_key(&t->key);
 
-    if (!is_null(_this->ops) && !is_null(_this->ops->free_value))
-        _this->ops->free_value(&t->value);
+    if (!is_null(_this->ops) && !is_null(_this->ops_obj.free_value))
+        _this->ops_obj.free_value(&t->value);
 
     p_free(t);
 
@@ -639,8 +639,8 @@ map_t* __map_new(const class_map_ops_t* ops)
     if (is_null(ops)) {
         map->ops = NULL;
     } else {
-        map->ops_storage = *ops;
-        map->ops = &map->ops_storage;
+        map->ops_obj = *ops;
+        map->ops = &map->ops_obj;
     }
     map->root = RB_ROOT;
     return map;

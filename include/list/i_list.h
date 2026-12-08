@@ -20,6 +20,7 @@
 #ifndef __J_I_LIST_H
 #define __J_I_LIST_H
 
+#include <string.h>
 #include <_compiler.h>
 #include <linux/_types.h>
 
@@ -42,6 +43,7 @@ typedef struct i_list {
     uint8_t*         swap;
     list_size_t      size;
     bool             sso;
+    class_list_ops_t ops_obj;
 } i_list_t;
 
 HEADER_STATIC_INLINE
@@ -652,7 +654,7 @@ void ___i_dlist_splice_range(struct list_head* pos, struct list_head* first, str
 HEADER_STATIC_INLINE
 bool __i_dlist_splice_compatible(const i_list_t* _this, const i_list_t* other)
 {
-    return _this->ops   == other->ops
+    return 0 == memcmp(&_this->ops_obj, &other->ops_obj, sizeof(_this->ops_obj))
         && _this->dtype == other->dtype
         && _this->step  == other->step
         && _this->align == other->align
